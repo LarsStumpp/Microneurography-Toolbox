@@ -23,7 +23,7 @@ end
 
 if app.settings.done.resp
     savestruct.resp.idx = app.resp_res.idx;
-    savestruct.resp.ts = app.resp_res.ts;
+%     savestruct.resp.ts = app.resp_res.ts;
 end
 
 if app.settings.done.intervals
@@ -74,6 +74,18 @@ if ~isempty(app.spike_res)
     savestruct.spike.threshold = app.spike_res.det_res.threshold;
 end
 
+if isfield(app.data,'inv')
+    savestruct.data_mod = struct('name','','inv',false,'scale_fkt', 1);
+    for i = 1: length(app.data)
+        savestruct.data_mod(i).name = app.data(i).name;
+        savestruct.data_mod(i).inv = app.data(i).inv;
+        savestruct.data_mod(i).scale_fkt = app.data(i).scale_fkt;
+    end
+end
+
+if ~isempty(app.com_idx)
+    savestruct.comments = app.com_idx;
+end
 save( [path  file],'savestruct','-mat')
 
 

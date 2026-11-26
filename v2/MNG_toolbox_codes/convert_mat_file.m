@@ -7,7 +7,7 @@ file_meta.n_records = size(file_in.datastart,2);
 file_meta.n_channels = size(file_in.datastart,1);
 file_version = 1;
 for i = 1: file_meta.n_records
-    record_meta(i).tick_dt = 1/ file_in.tickrate;%record_meta(i).tick_dt = 1/ file_in.tickrate(i);
+    record_meta(i).tick_dt = 1./ file_in.tickrate;%record_meta(i).tick_dt = 1/ file_in.tickrate(i);
     record_meta(i).record_start = file_in.blocktimes;%record_meta(i).record_start = file_in.blocktimes(i);
     record_meta(i).data_start = file_in.blocktimes;%record_meta(i).data_start = file_in.blocktimes(i);
     record_meta(i).trigger_minus_rec_start_samples = 0;
@@ -38,7 +38,11 @@ comment_version = 1;
 for i = 1 : file_meta.n_records
     for j = 1 : file_meta.n_channels
         name = ['data__chan_' num2str(j), '_rec_' num2str(i)];
-        data = file_in.data(file_in.datastart(j,i):file_in.dataend(j,i))';
+        try
+            data = file_in.data(file_in.datastart(j,i):file_in.dataend(j,i))';
+        catch 
+            data = [];
+        end
         create_var(name,data)
         if i ==1
             channel_meta(j).id = j;
@@ -60,9 +64,41 @@ for i = 1 : file_meta.n_records
     record_meta(i).n_ticks = channel_meta(min_dt_idx).n_samples(i)*(record_meta(i).tick_dt/channel_meta(min_dt_idx).dt(i));
     
 end
+%% new
+rem = [];
+for i = 1:length(channel_meta)
+    if sum (channel_meta(i).n_samples) ==0
+        rem(end+1) = i;
+    end
+end
+data_names = {};
+for i = 1: length(record_meta)
+    for j =1 : length(channel_meta)
+        data_names{j,i} = ['data__chan_' num2str(j) '_rec_' num2str(i)]; 
+    end
+end
 
-
-clear dot_idx file_path_in i j name data file_in min_dt_idx
+for i = 1: length(rem)
+    for j = rem(i) :length(channel_meta)-1
+        for k = 1 : length(record_meta)
+            eval([data_names{j,k} '=' data_names{j+1,k} ';'])
+        end
+        channel_meta(j+1).id = channel_meta(j+1).id-1;
+    end
+    channel_meta(rem(i)) = [];
+    for k = 1 : length(record_meta)
+        eval([ 'clear("' data_names{end,k} '")'])
+    end
+    file_meta.n_channels = file_meta.n_channels-1;
+    
+    if i < length(rem) 
+        for j = i+1:length(rem)
+            rem(j)= rem(j)-1;
+        end
+    end
+end
+%%
+clear dot_idx file_path_in i j name data file_in min_dt_idx data_names k rem
 save(file_path_out,'-v7.3')
 end
 

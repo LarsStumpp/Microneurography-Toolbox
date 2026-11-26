@@ -18,7 +18,17 @@ app.data(idx).name = 'RR Intervall';
 app.data(idx).unit = 's';
 app.data(idx).tic_multipl = 0.01/app.data(max_fs_idx).ts(1);
 tmp = 0.01:0.01:diff(app.settings.interval(1,:));
-app.data(idx).data = (interp1(app.hb_res.t_events(1:end-1),app.hb_res.dt_instantaneous,tmp))';
+%% new
+app.data(idx).data = ones(size(tmp'))*app.hb_res.dt_instantaneous(1);
+for i = 1:length(app.hb_res.dt_instantaneous)
+    strt = find(tmp>=app.hb_res.t_events(i));
+    stp = find(tmp>=app.hb_res.t_events(i+1));
+    app.data(idx).data(strt:stp) = app.hb_res.dt_instantaneous(i);
+end
+app.data(idx).data(stp:end) = app.hb_res.dt_instantaneous(end);
+%% old
+%app.data(idx).data = (interp1(app.hb_res.t_events(1:end-1),app.hb_res.dt_instantaneous,tmp))';
+%%
 tmp_idx = [find(~isnan(app.data(idx).data),1) ,  find(~isnan(app.data(idx).data),1,'last')];
 app.data(idx).data(1:tmp_idx(1)-1) = app.data(idx).data(tmp_idx(1));
 app.data(idx).data(tmp_idx(2)+1:end) = app.data(idx).data(tmp_idx(2));

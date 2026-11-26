@@ -30,10 +30,19 @@ app.data(sys_idx).tic_multipl = 0.005/app.data(max_fs_idx).ts(1);
 tmp = 0.005:0.005:diff(app.settings.interval(1,:));
 
 sys_data = data(app.bp_res.systolic_idx,:);
-app.data(sys_idx).data = (interp1(sys_data(:,2),sys_data(:,1),tmp))';
-tmp_idx = [find(~isnan(app.data(sys_idx).data),1) ,  find(~isnan(app.data(sys_idx).data),1,'last')];
-app.data(sys_idx).data(1:tmp_idx(1)-1) = app.data(sys_idx).data(tmp_idx(1));
-app.data(sys_idx).data(tmp_idx(2)+1:end) = app.data(sys_idx).data(tmp_idx(2));
+
+%% neu
+app.data(sys_idx).data = ones(size(tmp'))*sys_data(1);
+for i = 1: length(app.bp_res.foot_idx)-1
+    app.data(sys_idx).data(app.bp_res.foot_idx(i):app.bp_res.foot_idx(i+1)) = sys_data(i);
+end
+app.data(sys_idx).data(app.bp_res.foot_idx(i+1):end) = sys_data(i);
+%% alt
+% app.data(sys_idx).data = (interp1(sys_data(:,2),sys_data(:,1),tmp))';
+% tmp_idx = [find(~isnan(app.data(sys_idx).data),1) ,  find(~isnan(app.data(sys_idx).data),1,'last')];
+% app.data(sys_idx).data(1:tmp_idx(1)-1) = app.data(sys_idx).data(tmp_idx(1));
+% app.data(sys_idx).data(tmp_idx(2)+1:end) = app.data(sys_idx).data(tmp_idx(2));
+%%
 app.data(sys_idx).ts = [tmp(1),tmp(end)];
 app.data(sys_idx).derived = true;
 
@@ -46,10 +55,18 @@ app.data(dia_idx).unit = unit;
 app.data(dia_idx).tic_multipl = 0.005/app.data(max_fs_idx).ts(1);
 tmp = 0.005:0.005:diff(app.settings.interval(1,:));
 dia_data = data(app.bp_res.foot_idx,:);
-app.data(dia_idx).data = (interp1(dia_data(:,2),dia_data(:,1),tmp))';
-tmp_idx = [find(~isnan(app.data(dia_idx).data),1) ,  find(~isnan(app.data(dia_idx).data),1,'last')];
-app.data(dia_idx).data(1:tmp_idx(1)-1) = app.data(dia_idx).data(tmp_idx(1));
-app.data(dia_idx).data(tmp_idx(2)+1:end) = app.data(dia_idx).data(tmp_idx(2));
+%% new
+app.data(dia_idx).data = ones(size(tmp'))*dia_data(1);
+for i = 1: length(app.bp_res.foot_idx)-1
+    app.data(dia_idx).data(app.bp_res.foot_idx(i):app.bp_res.foot_idx(i+1)) = dia_data(i);
+end
+app.data(dia_idx).data(app.bp_res.foot_idx(i+1):end) = dia_data(i);
+%% old
+% app.data(dia_idx).data = (interp1(dia_data(:,2),dia_data(:,1),tmp))';
+% tmp_idx = [find(~isnan(app.data(dia_idx).data),1) ,  find(~isnan(app.data(dia_idx).data),1,'last')];
+% app.data(dia_idx).data(1:tmp_idx(1)-1) = app.data(dia_idx).data(tmp_idx(1));
+% app.data(dia_idx).data(tmp_idx(2)+1:end) = app.data(dia_idx).data(tmp_idx(2));
+%%
 app.data(dia_idx).ts = [tmp(1),tmp(end)];
 app.data(dia_idx).derived = true;
 

@@ -20,6 +20,12 @@ else
         stp = length(app.data(channel_index).data);
     end
     data = app.data(channel_index).data(strt: stp);
+    if isfield(app.data(channel_index), 'inv')
+        data = data * app.data(channel_index).scale_fkt;
+        if app.data(channel_index).inv
+            data = data*(-1);
+        end
+    end
 end
 
 ts = [1, length(data)]*app.data(channel_index).ts(1);

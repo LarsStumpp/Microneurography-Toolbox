@@ -18,10 +18,15 @@ app.data(idx).name = 'Respiration Rate';
 app.data(idx).unit = 'BPM';
 app.data(idx).tic_multipl = 0.01/app.data(max_fs_idx).ts(1);
 tmp = 0.01:0.01:diff(app.settings.interval(1,:));
-app.data(idx).data = (interp1(app.resp_res.ts(1:end-1),app.resp_res.rate_inst,tmp))';
-tmp_idx = [find(~isnan(app.data(idx).data),1) ,  find(~isnan(app.data(idx).data),1,'last')];
-app.data(idx).data(1:tmp_idx(1)-1) = app.data(idx).data(tmp_idx(1));
-app.data(idx).data(tmp_idx(2)+1:end) = app.data(idx).data(tmp_idx(2));
+data = nan(size(tmp'));
+for i = 1 :size (app.resp_res.idx,1)
+    data(round(app.resp_res.idx(i,1)*100):round(app.resp_res.idx(i,5)*100)) = app.resp_res.rate_inst(i) ; 
+end
+% app.data(idx).data = (interp1(app.resp_res.idx(1:end-1,1),app.resp_res.rate_inst,tmp))';
+% tmp_idx = [find(~isnan(app.data(idx).data),1) ,  find(~isnan(app.data(idx).data),1,'last')];
+% app.data(idx).data(1:tmp_idx(1)-1) = app.data(idx).data(tmp_idx(1));
+% app.data(idx).data(tmp_idx(2)+1:end) = app.data(idx).data(tmp_idx(2));
+app.data(idx).data = data;
 app.data(idx).ts = [tmp(1),tmp(end)];
 app.data(idx).derived = true;
 
